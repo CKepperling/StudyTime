@@ -10,7 +10,7 @@ GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 DEFAULT_MODEL = os.environ.get("GENERATION_MODEL", "gemini-3.5-flash-lite")
 
 
-_REQUEST_TIMEOUT_MS = 30_000
+_REQUEST_TIMEOUT_MS = 120_000
 
 # One client, reused across every call - genai.Client() handles its
 # own connection pooling internally, so there's no benefit to
