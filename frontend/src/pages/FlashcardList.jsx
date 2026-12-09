@@ -5,6 +5,8 @@ import {
   generateFlashcards,
   listFlashcardsForDocument,
 } from "../api/flashcards";
+import { listFlashcardSets } from "../api/flashcardSets";
+import AddToSet from "../components/AddToSet";
 
 export default function FlashcardList() {
   const { documentId } = useParams();
@@ -22,6 +24,15 @@ export default function FlashcardList() {
   const [manualBack, setManualBack] = useState("");
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState(null);
+
+  // The user's flashcard sets, for each row's "Add to set" menu (US-003).
+  const [sets, setSets] = useState([]);
+
+  useEffect(() => {
+    listFlashcardSets()
+      .then(setSets)
+      .catch(() => setSets([]));
+  }, []);
 
   useEffect(() => {
     listFlashcardsForDocument(documentId)
@@ -111,6 +122,7 @@ export default function FlashcardList() {
               <th style={thStyle}>Back</th>
               <th style={thStyle}>Source</th>
               <th style={thStyle}>Next review</th>
+              <th style={thStyle}>Set</th>
             </tr>
           </thead>
           <tbody>
@@ -122,6 +134,13 @@ export default function FlashcardList() {
                   {card.source === "ai_generated" ? "AI" : "Manual"}
                 </td>
                 <td style={tdStyle}>{new Date(card.due_at).toLocaleString()}</td>
+                <td style={tdStyle}>
+                  <AddToSet
+                    flashcardId={card.id}
+                    sets={sets}
+                    onSetCreated={(created) => setSets((prev) => [created, ...prev])}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>

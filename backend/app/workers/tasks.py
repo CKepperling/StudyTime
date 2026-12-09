@@ -2,10 +2,12 @@ import os
 
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
+from sqlalchemy import select
 
 from app.db import SessionLocal
 from app.models.document import Document
 from app.models.flashcard import Flashcard, FlashcardSource
+from app.models.flashcard_set import flashcard_set_items
 from app.models.practice_test import PracticeTest, TestQuestion
 from app.models.summary import DifficultyLevel, Summary
 from app.services.flashcard_generation import generate_flashcards
@@ -140,6 +142,9 @@ def generate_flashcards_task(document_id: int) -> None:
     from T13.5's manual-creation endpoint) are left alone. Wiping those
     out just because someone clicked "regenerate flashcards" would throw
     away work the user typed themselves.
+
+    AI cards the user added to a flashcard set (US-003 / ADR-0003) are
+    kept for the same reason: the user picked them out as worth keeping.
     """
     db = SessionLocal()
     try:
@@ -152,7 +157,8 @@ def generate_flashcards_task(document_id: int) -> None:
         db.query(Flashcard).filter(
             Flashcard.document_id == document_id,
             Flashcard.source == FlashcardSource.AI_GENERATED,
-        ).delete()
+            ~Flashcard.id.in_(select(flashcard_set_items.c.flashcard_id)),
+        ).delete(synchronize_session=False)
 
         cards = generate_flashcards(document.extracted_text)
         for card in cards:
