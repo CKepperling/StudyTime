@@ -25,7 +25,7 @@ export default function FlashcardList() {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState(null);
 
-  // The user's flashcard sets, for each row's "Add to set" menu (US-002).
+  // The user's flashcard sets, for each row's "Add to set" menu (US-003).
   const [sets, setSets] = useState([]);
 
   useEffect(() => {

@@ -1,8 +1,9 @@
-# US-002: Saveable flashcard sets
+# US-003: Saveable flashcard sets
 
 **Owner:** Nyla Eyob
+**Reviewer:** TyKhori Cabiness
 **Issue:** #14
-**Related:** ADR-0002, US-004 (set deletion), US-005 (set download)
+**Related:** ADR-0003, US-004 (set deletion), US-005 (set PDF download)
 **Status:** In review (PR #22)
 
 ## Story
@@ -25,4 +26,4 @@ As a student, I want to save my best flashcards into named sets, so that I can s
 `backend/tests/test_flashcard_sets.py` (14 tests) covers criteria 1, 2 and 5 to 11 at the API level. Criteria 3 and 4 are checked by hand in the browser.
 
 ## Out of scope
-Deleting a whole set (US-004, issue #15) and downloading a set (US-005, issue #16) build on this.
+Deleting a whole set (US-004, issue #15) and downloading a set as a PDF (US-005, issue #16) build on this.

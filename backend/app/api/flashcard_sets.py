@@ -1,4 +1,4 @@
-"""Saveable flashcard sets - US-002 / ADR-0002.
+"""Saveable flashcard sets - US-003 / ADR-0003.
 
 A user creates named sets and adds flashcards to them from any of their
 documents. Deleting and downloading a whole set are US-004 and US-005.

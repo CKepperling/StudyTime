@@ -1,6 +1,6 @@
 import { apiFetch } from "./client";
 
-// Saveable flashcard sets (US-002 / ADR-0002).
+// Saveable flashcard sets (US-003 / ADR-0003).
 
 export function listFlashcardSets() {
   return apiFetch("/flashcard-sets");

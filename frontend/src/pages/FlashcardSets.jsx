@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { createFlashcardSet, listFlashcardSets } from "../api/flashcardSets";
 
-// All of the user's flashcard sets, with a form to create one (US-002).
+// All of the user's flashcard sets, with a form to create one (US-003).
 export default function FlashcardSets() {
   const [sets, setSets] = useState([]);
   const [loading, setLoading] = useState(true);

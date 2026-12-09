@@ -1,12 +1,13 @@
-# ADR-0002: Flashcard sets as their own table, linked to cards many-to-many
+# ADR-0003: Flashcard sets as their own table, linked to cards many-to-many
 
 **Status:** Accepted
 **Date:** 2026-12-09
 **Owner:** Nyla Eyob
-**Related:** US-002, US-004, US-005
+**Reviewer:** TyKhori Cabiness
+**Related:** US-003, US-004, US-005
 
 ## Context
-Students want to save their best flashcards into named sets (US-002, issue #14). Two more enhancements build on those sets: deleting a set (US-004, #15) and downloading one (US-005, #16).
+Students want to save their best flashcards into named sets (US-003, issue #14). Two more enhancements build on those sets: deleting a set (US-004, #15) and downloading one as a PDF (US-005, #16).
 
 Today every flashcard belongs to one document, and documents belong to a user. A set needs to hold cards from several documents. Regenerating a document's AI flashcards deletes all of its AI cards, so a card a student picked out could be lost.
 
@@ -30,5 +31,5 @@ Today every flashcard belongs to one document, and documents belong to a user. A
 - **Copying cards into a set:** rejected. Each copy would have its own SM-2 review schedule, so reviewing one wouldn't update the other.
 
 ## Consequences
-- **Good:** sets can hold any of the user's cards. US-004 can delete a set with one `DELETE` on `flashcard_sets` (the cascade removes its links but keeps the cards), and US-005 can read a set's cards with the existing `GET /flashcard-sets/{id}`.
+- **Good:** sets can hold any of the user's cards. US-004 can delete a set with one `DELETE` on `flashcard_sets` (the cascade removes its links but keeps the cards), and US-005 can build its PDF from the cards that `GET /flashcard-sets/{id}` already loads.
 - **Cost:** two new tables, and one extra join to list sets with counts. Deleting a document still deletes its cards, so those cards also leave every set they were in.

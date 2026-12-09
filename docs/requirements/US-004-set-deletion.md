@@ -1,8 +1,9 @@
 # US-004: Flashcard set deletion
 
-**Owner:**
+**Owner:** Daria Goliasova
+**Reviewer:** Nyla Eyob
 **Issue:** #15
-**Related:** ADR-0004, US-002
+**Related:** ADR-0004, US-003
 **Status:** Proposed
 
 ## Story

@@ -1,4 +1,4 @@
-"""add flashcard sets (US-002, ADR-0002)
+"""add flashcard sets (US-003, ADR-0003)
 
 Revision ID: c3d9a1f2e6b4
 Revises: bb2950df8057

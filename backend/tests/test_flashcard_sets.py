@@ -1,4 +1,4 @@
-"""Tests for saveable flashcard sets - US-002 / ADR-0002.
+"""Tests for saveable flashcard sets - US-003 / ADR-0003.
 
 AI disclosure: written with help from Claude (Anthropic).
 """

@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from app.models.flashcard import Flashcard
 
 
-# US-002 / ADR-0002: which flashcards are in which set. A card can be in
+# US-003 / ADR-0003: which flashcards are in which set. A card can be in
 # several sets, and a set can hold cards from several documents.
 # ondelete="CASCADE" removes a card's memberships at the database level
 # when the card (or set) is deleted, including bulk deletes that skip

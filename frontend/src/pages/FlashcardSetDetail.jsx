@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getFlashcardSet, removeCardFromSet } from "../api/flashcardSets";
 
-// One flashcard set and its cards (US-002). Delete and download for a
+// One flashcard set and its cards (US-003). Delete and download for a
 // whole set are US-004 and US-005.
 export default function FlashcardSetDetail() {
   const { setId } = useParams();

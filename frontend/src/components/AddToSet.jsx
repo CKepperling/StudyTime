@@ -3,7 +3,7 @@ import { addCardToSet, createFlashcardSet } from "../api/flashcardSets";
 
 const NEW_SET = "__new__";
 
-// "Add to set" menu shown on each flashcard row (US-002). Lists the
+// "Add to set" menu shown on each flashcard row (US-003). Lists the
 // user's sets, plus "+ New set…" to create one and add the card to it
 // in one go. `sets` and `onSetCreated` come from the parent page so
 // every row shares one list.

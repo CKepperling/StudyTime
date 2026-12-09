@@ -143,7 +143,7 @@ def generate_flashcards_task(document_id: int) -> None:
     out just because someone clicked "regenerate flashcards" would throw
     away work the user typed themselves.
 
-    AI cards the user added to a flashcard set (US-002 / ADR-0002) are
+    AI cards the user added to a flashcard set (US-003 / ADR-0003) are
     kept for the same reason: the user picked them out as worth keeping.
     """
     db = SessionLocal()
