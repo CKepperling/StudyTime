@@ -1,4 +1,12 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, EmailStr
+
+Theme = Literal["system", "light", "dark"]
+
+
+class ThemeUpdate(BaseModel):
+    theme: Theme
 
 
 class UserCreate(BaseModel):
@@ -21,6 +29,7 @@ class UserOut(BaseModel):
     """
     id: int
     email: EmailStr
+    theme: Theme
 
     model_config = ConfigDict(from_attributes=True)
 

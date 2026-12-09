@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
+import ThemeSelector from "./ThemeSelector";
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -10,7 +11,7 @@ export default function Layout() {
         style={{
           width: 220,
           flexShrink: 0,
-          borderRight: "1px solid #d8d8d3",
+          borderRight: "1px solid var(--border)",
           padding: "24px 16px",
           boxSizing: "border-box",
           display: "flex",
@@ -39,7 +40,7 @@ export default function Layout() {
             <div
               style={{
                 fontSize: 13,
-                color: "#6a6a63",
+                color: "var(--muted)",
                 marginBottom: 8,
                 wordBreak: "break-all",
               }}
@@ -47,6 +48,7 @@ export default function Layout() {
               {user.email}
             </div>
           )}
+          <ThemeSelector />
           <button onClick={logout} style={logoutButtonStyle}>
             Log out
           </button>
@@ -65,8 +67,8 @@ function navLinkStyle({ isActive }) {
     padding: "10px 12px",
     borderRadius: 8,
     textDecoration: "none",
-    color: isActive ? "#1a1a1a" : "#4a4a45",
-    background: isActive ? "#eceae4" : "transparent",
+    color: isActive ? "var(--text-h)" : "var(--text)",
+    background: isActive ? "var(--accent-bg)" : "transparent",
     fontWeight: isActive ? 600 : 400,
     fontSize: 14,
   };
@@ -76,7 +78,7 @@ const logoutButtonStyle = {
   width: "100%",
   padding: "8px 10px",
   fontSize: 13,
-  border: "1px solid #d8d8d3",
+  border: "1px solid var(--border)",
   borderRadius: 6,
   background: "transparent",
   cursor: "pointer",

@@ -106,7 +106,7 @@ export default function DocumentDetail() {
       </Link>
 
       {loading && <p>Loading document…</p>}
-      {loadError && <p style={{ color: "#9c3b2c" }}>{loadError}</p>}
+      {loadError && <p style={{ color: "var(--error)" }}>{loadError}</p>}
 
       {document && (
         <>
@@ -156,7 +156,7 @@ export default function DocumentDetail() {
                   )}
                 </div>
                 {generateError && (
-                  <p style={{ color: "#9c3b2c", fontSize: 14, marginBottom: 16 }}>
+                  <p style={{ color: "var(--error)", fontSize: 14, marginBottom: 16 }}>
                     {generateError}
                   </p>
                 )}
@@ -224,7 +224,7 @@ export default function DocumentDetail() {
                   )}
                 </div>
                 {generateTestError && (
-                  <p style={{ color: "#9c3b2c", fontSize: 14, marginBottom: 16 }}>
+                  <p style={{ color: "var(--error)", fontSize: 14, marginBottom: 16 }}>
                     {generateTestError}
                   </p>
                 )}

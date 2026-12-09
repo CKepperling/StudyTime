@@ -30,6 +30,20 @@ export function AuthProvider({ children }) {
       });
   }, []);
 
+  useEffect(() => {
+    const theme = user?.theme;
+    if (theme === "light" || theme === "dark") {
+      document.documentElement.dataset.theme = theme;
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
+  }, [user?.theme]);
+
+  async function updateTheme(theme) {
+    const updated = await authApi.updateTheme(theme);
+    setUser((previous) => previous?.id === updated.id ? updated : previous);
+  }
+
   async function login(email, password) {
     const { access_token: accessToken } = await authApi.login(email, password);
     setToken(accessToken);
@@ -53,7 +67,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, status, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, status, login, signup, logout, updateTheme }}>
       {children}
     </AuthContext.Provider>
   );

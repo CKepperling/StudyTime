@@ -22,6 +22,7 @@ class User(Base):
 
     # hashed_password, never the raw password — hashing itself comes in T6 (auth)
     hashed_password: Mapped[str] = mapped_column(String(255))
+    theme: Mapped[str] = mapped_column(String(10), default="system", server_default="system")
 
     # "Document" is in quotes because Document is defined in a different file
     # and hasn't been imported yet at the point Python reads this class.

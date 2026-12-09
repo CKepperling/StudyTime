@@ -114,14 +114,14 @@ export default function Home() {
         </button>
       </form>
       {uploadError && (
-        <p style={{ color: "#9c3b2c", fontSize: 14, marginBottom: 16 }}>{uploadError}</p>
+        <p style={{ color: "var(--error)", fontSize: 14, marginBottom: 16 }}>{uploadError}</p>
       )}
       {deleteError && (
-        <p style={{ color: "#9c3b2c", fontSize: 14, marginBottom: 16 }}>{deleteError}</p>
+        <p style={{ color: "var(--error)", fontSize: 14, marginBottom: 16 }}>{deleteError}</p>
       )}
 
       {loadingList && <p>Loading documents…</p>}
-      {listError && <p style={{ color: "#9c3b2c" }}>{listError}</p>}
+      {listError && <p style={{ color: "var(--error)" }}>{listError}</p>}
 
       {!loadingList && !listError && documents.length === 0 && (
         <p>No documents yet — upload a PDF to get started.</p>
@@ -232,6 +232,6 @@ const dropdownItemStyle = {
   textAlign: "left",
   border: "none",
   background: "transparent",
-  color: "#9c3b2c",
+  color: "var(--error)",
   cursor: "pointer",
 };

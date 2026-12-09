@@ -110,11 +110,11 @@ export default function Notes() {
       </form>
 
       {actionError && (
-        <p style={{ color: "#9c3b2c", fontSize: 14, marginBottom: 16 }}>{actionError}</p>
+        <p style={{ color: "var(--error)", fontSize: 14, marginBottom: 16 }}>{actionError}</p>
       )}
 
       {loading && <p>Loading notes…</p>}
-      {loadError && <p style={{ color: "#9c3b2c" }}>{loadError}</p>}
+      {loadError && <p style={{ color: "var(--error)" }}>{loadError}</p>}
 
       {!loading && !loadError && notes.length === 0 && (
         <p>No notes for this document yet.</p>
@@ -148,7 +148,7 @@ export default function Notes() {
               <>
                 <p style={{ margin: "0 0 8px", whiteSpace: "pre-wrap" }}>{note.content}</p>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: 12, color: "#9a9a94" }}>
+                  <span style={{ fontSize: 12, color: "var(--muted)" }}>
                     {new Date(note.updated_at).toLocaleString()}
                   </span>
                   <div style={{ display: "flex", gap: 12 }}>

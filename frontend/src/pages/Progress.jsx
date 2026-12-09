@@ -21,7 +21,7 @@ export default function Progress() {
       <h1 style={{ marginBottom: 20 }}>Progress</h1>
 
       {loading && <p>Loading progress…</p>}
-      {loadError && <p style={{ color: "#9c3b2c" }}>{loadError}</p>}
+      {loadError && <p style={{ color: "var(--error)" }}>{loadError}</p>}
 
       {stats && (
         <>

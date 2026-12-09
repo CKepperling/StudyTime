@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.db import get_db
 from app.models.user import User
-from app.schemas.user import Token, UserCreate, UserLogin, UserOut
+from app.schemas.user import ThemeUpdate, Token, UserCreate, UserLogin, UserOut
 from app.services.auth import create_access_token, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -59,4 +59,17 @@ def get_me(current_user: User = Depends(get_current_user)):
     get_current_user already does the actual verification, so this
     endpoint is just handing back the user it resolved.
     """
+    return current_user
+
+
+@router.patch("/me/theme", response_model=UserOut)
+def update_theme(
+    preference: ThemeUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Save the authenticated user's display preference (US-002)."""
+    current_user.theme = preference.theme
+    db.commit()
+    db.refresh(current_user)
     return current_user

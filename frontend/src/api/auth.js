@@ -17,3 +17,10 @@ export function login(email, password) {
 export function fetchCurrentUser() {
   return apiFetch("/auth/me");
 }
+
+export function updateTheme(theme) {
+  return apiFetch("/auth/me/theme", {
+    method: "PATCH",
+    body: JSON.stringify({ theme }),
+  });
+}

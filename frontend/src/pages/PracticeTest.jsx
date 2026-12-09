@@ -67,7 +67,7 @@ export default function PracticeTest() {
   }
 
   if (loading) return <p>Loading practice test…</p>;
-  if (loadError) return <p style={{ color: "#9c3b2c" }}>{loadError}</p>;
+  if (loadError) return <p style={{ color: "var(--error)" }}>{loadError}</p>;
   if (!test) return null;
 
   return (
@@ -102,7 +102,7 @@ export default function PracticeTest() {
           ))}
 
           {submitError && (
-            <p style={{ color: "#9c3b2c", fontSize: 14, marginBottom: 16 }}>{submitError}</p>
+            <p style={{ color: "var(--error)", fontSize: 14, marginBottom: 16 }}>{submitError}</p>
           )}
 
           <button type="submit" disabled={submitting} style={buttonStyle}>
@@ -142,7 +142,7 @@ function ResultsView({ result, onRetake, documentId }) {
               Your answer: {r.submitted_answer || <em>(left blank)</em>}
             </p>
             {!r.is_correct && (
-              <p style={{ margin: 0, fontSize: 14, color: "#2f6b3d" }}>
+              <p style={{ margin: 0, fontSize: 14, color: "var(--success)" }}>
                 Correct answer: {r.correct_answer}
               </p>
             )}

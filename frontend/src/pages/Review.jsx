@@ -59,7 +59,7 @@ export default function Review() {
   if (loading) return <p>Loading review queue…</p>;
 
   if (loadError) {
-    return <p style={{ color: "#9c3b2c" }}>{loadError}</p>;
+    return <p style={{ color: "var(--error)" }}>{loadError}</p>;
   }
 
   if (!currentCard) {
@@ -74,19 +74,19 @@ export default function Review() {
   return (
     <div>
       <h1>Review queue</h1>
-      <p style={{ color: "#6a6a63", fontSize: 14, marginBottom: 20 }}>
+      <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 20 }}>
         {queue.length} card{queue.length === 1 ? "" : "s"} due
       </p>
 
       <div style={cardStyle}>
-        <div style={{ fontSize: 13, color: "#6a6a63", marginBottom: 12 }}>
+        <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
           Question
         </div>
         <div style={{ fontSize: 18, marginBottom: 24 }}>{currentCard.front}</div>
 
         {revealed ? (
           <>
-            <div style={{ fontSize: 13, color: "#6a6a63", marginBottom: 12 }}>
+            <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
               Answer
             </div>
             <div style={{ fontSize: 18 }}>{currentCard.back}</div>
@@ -99,7 +99,7 @@ export default function Review() {
       </div>
 
       {submitError && (
-        <p style={{ color: "#9c3b2c", fontSize: 14, marginTop: 16 }}>
+        <p style={{ color: "var(--error)", fontSize: 14, marginTop: 16 }}>
           {submitError}
         </p>
       )}
@@ -123,7 +123,7 @@ export default function Review() {
 }
 
 const cardStyle = {
-  border: "1px solid #d8d8d3",
+  border: "1px solid var(--border)",
   borderRadius: 12,
   padding: "32px 28px",
   maxWidth: 480,

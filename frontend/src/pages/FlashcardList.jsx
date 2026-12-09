@@ -93,11 +93,11 @@ export default function FlashcardList() {
         )}
       </div>
       {generateError && (
-        <p style={{ color: "#9c3b2c", fontSize: 14, marginBottom: 16 }}>{generateError}</p>
+        <p style={{ color: "var(--error)", fontSize: 14, marginBottom: 16 }}>{generateError}</p>
       )}
 
       {loading && <p>Loading flashcards…</p>}
-      {loadError && <p style={{ color: "#9c3b2c" }}>{loadError}</p>}
+      {loadError && <p style={{ color: "var(--error)" }}>{loadError}</p>}
 
       {!loading && !loadError && flashcards.length === 0 && (
         <p>No flashcards for this document yet.</p>
@@ -151,7 +151,7 @@ export default function FlashcardList() {
           {creating ? "Adding…" : "Add flashcard"}
         </button>
         {createError && (
-          <p style={{ color: "#9c3b2c", fontSize: 14 }}>{createError}</p>
+          <p style={{ color: "var(--error)", fontSize: 14 }}>{createError}</p>
         )}
       </form>
     </div>
