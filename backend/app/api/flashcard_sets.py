@@ -20,6 +20,7 @@ from app.schemas.flashcard_set import (
     FlashcardSetOut,
     FlashcardSetSummary,
 )
+from app.services.set_pdf import build_set_pdf, set_pdf_filename
 
 router = APIRouter(prefix="/flashcard-sets", tags=["flashcard sets"])
 
@@ -123,3 +124,25 @@ def remove_card_from_set(
     flashcard_set.flashcards.remove(card)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/{set_id}/pdf")
+def download_set_pdf(
+    set_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Download a whole set as a PDF - US-005 / ADR-0005.
+
+    AI disclosure: written with help from Claude (Anthropic).
+
+    Reuses _get_owned_set, so another user's set is a 404 and a missing
+    login is a 401, the same as every other route here.
+    """
+    flashcard_set = _get_owned_set(set_id, current_user, db)
+    filename = set_pdf_filename(flashcard_set.name)
+    return Response(
+        content=build_set_pdf(flashcard_set),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

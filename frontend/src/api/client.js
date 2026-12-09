@@ -57,3 +57,29 @@ export function setToken(token) {
 export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
+
+// Like apiFetch, but for endpoints that return a file instead of JSON
+// (the set PDF, US-005 / ADR-0005). Returns the Blob and the filename
+// the backend suggested in Content-Disposition.
+// AI disclosure: written with help from Claude (Anthropic).
+export async function apiFetchBlob(path) {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+  const response = await fetch(`${API_BASE_URL}${path}`, { headers });
+
+  if (!response.ok) {
+    let detail = `Request failed: ${response.status}`;
+    try {
+      const body = await response.json();
+      if (body?.detail) detail = body.detail;
+    } catch {
+      // response wasn't JSON - stick with the generic message above
+    }
+    throw new Error(detail);
+  }
+
+  const disposition = response.headers.get("Content-Disposition") || "";
+  const match = disposition.match(/filename="([^"]+)"/);
+  return { blob: await response.blob(), filename: match ? match[1] : null };
+}
