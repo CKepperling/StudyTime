@@ -27,13 +27,3 @@ export function createFlashcard(documentId, { front, back }) {
     body: JSON.stringify({ front, back }),
   });
 }
-
-export function listSavedFlashcards() {
-  return apiFetch("/flashcards/saved");
-}
-
-export function setFlashcardSaved(flashcardId, saved) {
-  return apiFetch(`/flashcards/${flashcardId}/save`, {
-    method: saved ? "PUT" : "DELETE",
-  });
-}

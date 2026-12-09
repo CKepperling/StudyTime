@@ -13,7 +13,6 @@ class FlashcardOut(BaseModel):
     front: str
     back: str
     source: FlashcardSource
-    saved: bool
     ease_factor: float
     interval_days: int
     repetitions: int

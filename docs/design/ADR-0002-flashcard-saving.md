@@ -1,28 +1,34 @@
-# ADR-0002: Store "saved" as a column on the flashcard
+# ADR-0002: Flashcard sets as their own table, linked to cards many-to-many
 
 **Status:** Accepted
 **Date:** 2026-12-09
 **Owner:** Nyla Eyob
-**Related:** US-002
+**Related:** US-002, US-004, US-005
 
 ## Context
-Students want to keep the flashcards they find most useful (US-002). Flashcards already live in the `flashcards` table, and each one belongs to a document, which belongs to a user. Regenerating a document's AI flashcards deletes all of its AI-generated cards, so a good AI card could be lost with no way to keep it.
+Students want to save their best flashcards into named sets (US-002, issue #14). Two more enhancements build on those sets: deleting a set (US-004, #15) and downloading one (US-005, #16).
+
+Today every flashcard belongs to one document, and documents belong to a user. A set needs to hold cards from several documents. Regenerating a document's AI flashcards deletes all of its AI cards, so a card a student picked out could be lost.
 
 ## Decision
-- Add a `saved` boolean column to `flashcards` (default `false`), with Alembic migration `c3d9a1f2e6b4`.
-- Add three endpoints in `backend/app/api/flashcards.py`:
-  - `PUT /flashcards/{id}/save` saves a card.
-  - `DELETE /flashcards/{id}/save` unsaves it.
-  - `GET /flashcards/saved` lists the user's saved cards from all documents.
-  Ownership is checked through the card's document, like every other flashcard endpoint, and another user's card returns 404.
-- `generate_flashcards_task` skips saved cards when it clears old AI cards before regenerating.
-- On the frontend, a ☆/★ button (`SaveButton.jsx`) is added to the flashcard list, along with a new **Saved flashcards** page at `/saved`.
+- **New table `flashcard_sets`:** id, user_id, name (1 to 100 characters) and created_at. Each set belongs to one user.
+- **New join table `flashcard_set_items`:** set_id and flashcard_id. This makes it many-to-many, so a card can be in several sets and a set can hold cards from any of the user's documents. Both foreign keys use `ON DELETE CASCADE`, so deleting a card or a set removes its links at the database level, even for bulk deletes that skip the ORM.
+- The Alembic migration is `c3d9a1f2e6b4`.
+- **New router at `backend/app/api/flashcard_sets.py`:**
+  - `POST /flashcard-sets` creates a set.
+  - `GET /flashcard-sets` lists sets, newest first, with a card count each.
+  - `GET /flashcard-sets/{id}` returns a set and its cards.
+  - `POST /flashcard-sets/{id}/cards` adds a card. Adding a card that's already in the set does nothing.
+  - `DELETE /flashcard-sets/{id}/cards/{card_id}` removes a card from the set without deleting the card.
+- **Ownership:** a set must belong to the current user, and a card must belong to one of their documents. Otherwise the request gets a 404, the same as the other flashcard endpoints, so it doesn't reveal whether the set or card exists.
+- **Regenerating:** `generate_flashcards_task` keeps AI cards that are in any set.
+- **Frontend:** an **Add to set** menu on each row of a document's flashcard list (`AddToSet.jsx`), including **+ New set…**; a **Flashcard sets** page at `/sets`; and a page for each set at `/sets/:id`.
 
 ## Alternatives considered
-- **A separate `saved_flashcards` table (user ID + card ID):** rejected. Each card has only one owner, so a join table adds a model, a migration and more queries without any benefit.
-- **Named decks or folders:** rejected for now. They need create, rename and delete screens, which is too much for this sprint. A `saved` flag doesn't block adding decks later.
-- **Copying the card when it's saved:** rejected. It would split the SM-2 review history across two copies of the same card.
+- **A `saved` true/false column on each flashcard:** this was the first version of PR #22. Rejected because it gives one unnamed list per user, and US-004 and US-005 need named sets to delete and download.
+- **A `set_id` column on each flashcard (one set per card):** rejected. A card couldn't be in two sets, like "Midterm" and "Final."
+- **Copying cards into a set:** rejected. Each copy would have its own SM-2 review schedule, so reviewing one wouldn't update the other.
 
 ## Consequences
-- **Good:** a small change (one column, three endpoints), it reuses existing ownership checks, and saved cards survive regeneration.
-- **Cost:** there's only one saved list per user, with no grouping. Deleting a document still deletes its saved cards, because cards belong to documents.
+- **Good:** sets can hold any of the user's cards. US-004 can delete a set with one `DELETE` on `flashcard_sets` (the cascade removes its links but keeps the cards), and US-005 can read a set's cards with the existing `GET /flashcard-sets/{id}`.
+- **Cost:** two new tables, and one extra join to list sets with counts. Deleting a document still deletes its cards, so those cards also leave every set they were in.

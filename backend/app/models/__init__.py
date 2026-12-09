@@ -10,6 +10,7 @@
 from app.models.document import Document as Document
 from app.models.flashcard import Flashcard as Flashcard
 from app.models.flashcard import FlashcardSource as FlashcardSource
+from app.models.flashcard_set import FlashcardSet as FlashcardSet
 from app.models.note import Note as Note
 from app.models.practice_test import PracticeTest as PracticeTest
 from app.models.practice_test import TestQuestion as TestQuestion
