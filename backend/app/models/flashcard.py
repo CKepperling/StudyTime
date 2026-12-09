@@ -2,7 +2,7 @@ import enum
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Enum, Float, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Enum, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -27,6 +27,11 @@ class Flashcard(Base):
     back: Mapped[str] = mapped_column(String)
 
     source: Mapped[FlashcardSource] = mapped_column(Enum(FlashcardSource))
+
+    # US-002 / ADR-0002: a card the user starred to keep. Saved cards
+    # show up on the Saved flashcards page and are never deleted when
+    # the AI flashcards for their document are regenerated.
+    saved: Mapped[bool] = mapped_column(Boolean, default=False)
 
     # --- SM-2 scheduling state, added proactively for T16/T17 ---
     # ease_factor starts at 2.5 per the standard SM-2 algorithm's default.

@@ -27,6 +27,9 @@ export default function Layout() {
           <NavLink to="/review" style={navLinkStyle}>
             Review queue
           </NavLink>
+          <NavLink to="/saved" style={navLinkStyle}>
+            Saved flashcards
+          </NavLink>
           <NavLink to="/progress" style={navLinkStyle}>
             Progress
           </NavLink>

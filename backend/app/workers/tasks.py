@@ -140,6 +140,9 @@ def generate_flashcards_task(document_id: int) -> None:
     from T13.5's manual-creation endpoint) are left alone. Wiping those
     out just because someone clicked "regenerate flashcards" would throw
     away work the user typed themselves.
+
+    AI cards the user saved (US-002 / ADR-0002) are kept for the same
+    reason: the user picked them out as worth keeping.
     """
     db = SessionLocal()
     try:
@@ -152,6 +155,7 @@ def generate_flashcards_task(document_id: int) -> None:
         db.query(Flashcard).filter(
             Flashcard.document_id == document_id,
             Flashcard.source == FlashcardSource.AI_GENERATED,
+            Flashcard.saved.is_(False),
         ).delete()
 
         cards = generate_flashcards(document.extracted_text)

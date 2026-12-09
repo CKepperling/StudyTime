@@ -45,6 +45,30 @@ def list_due_flashcards(
     return flashcards
 
 
+@router.get("/saved", response_model=list[FlashcardOut])
+def list_saved_flashcards(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Every flashcard the current user has saved, across all of their
+    documents, newest first (US-002).
+
+    Declared before the /{flashcard_id} routes so "saved" is never
+    read as a flashcard ID.
+    """
+    flashcards = (
+        db.execute(
+            select(Flashcard)
+            .join(Document, Flashcard.document_id == Document.id)
+            .where(Document.user_id == current_user.id, Flashcard.saved.is_(True))
+            .order_by(Flashcard.created_at.desc())
+        )
+        .scalars()
+        .all()
+    )
+    return flashcards
+
+
 def _get_owned_flashcard(
     flashcard_id: int, current_user: User, db: Session
 ) -> Flashcard:
@@ -91,4 +115,37 @@ def submit_review(
     db.commit()
     db.refresh(flashcard)
 
+    return flashcard
+
+
+@router.put("/{flashcard_id}/save", response_model=FlashcardOut)
+def save_flashcard(
+    flashcard_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Save (star) one of the current user's flashcards. Saving an
+    already-saved card is a no-op, so the frontend can call this
+    safely on a double click.
+    """
+    return _set_saved(flashcard_id, True, current_user, db)
+
+
+@router.delete("/{flashcard_id}/save", response_model=FlashcardOut)
+def unsave_flashcard(
+    flashcard_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Remove a flashcard from the saved list. The card itself stays."""
+    return _set_saved(flashcard_id, False, current_user, db)
+
+
+def _set_saved(
+    flashcard_id: int, saved: bool, current_user: User, db: Session
+) -> Flashcard:
+    flashcard = _get_owned_flashcard(flashcard_id, current_user, db)
+    flashcard.saved = saved
+    db.commit()
+    db.refresh(flashcard)
     return flashcard

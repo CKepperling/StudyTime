@@ -4,7 +4,9 @@ import {
   createFlashcard,
   generateFlashcards,
   listFlashcardsForDocument,
+  setFlashcardSaved,
 } from "../api/flashcards";
+import SaveButton from "../components/SaveButton";
 
 export default function FlashcardList() {
   const { documentId } = useParams();
@@ -53,6 +55,11 @@ export default function FlashcardList() {
     } finally {
       setGenerating(false);
     }
+  }
+
+  async function handleToggleSaved(card) {
+    const updated = await setFlashcardSaved(card.id, !card.saved);
+    setFlashcards((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
   }
 
   async function handleCreateManual(event) {
@@ -107,6 +114,7 @@ export default function FlashcardList() {
         <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 24 }}>
           <thead>
             <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border)" }}>
+              <th style={thStyle} aria-label="Saved" />
               <th style={thStyle}>Front</th>
               <th style={thStyle}>Back</th>
               <th style={thStyle}>Source</th>
@@ -116,6 +124,9 @@ export default function FlashcardList() {
           <tbody>
             {flashcards.map((card) => (
               <tr key={card.id} style={{ borderBottom: "1px solid var(--border)" }}>
+                <td style={tdStyle}>
+                  <SaveButton saved={card.saved} onToggle={() => handleToggleSaved(card)} />
+                </td>
                 <td style={tdStyle}>{card.front}</td>
                 <td style={tdStyle}>{card.back}</td>
                 <td style={tdStyle}>
