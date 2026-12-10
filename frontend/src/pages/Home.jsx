@@ -106,7 +106,7 @@ export default function Home() {
       >
         <input
           type="file"
-          accept="application/pdf"
+          accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"
           onChange={(event) => setSelectedFile(event.target.files[0] || null)}
         />
         <button type="submit" disabled={!selectedFile || uploading} style={buttonStyle}>
@@ -124,7 +124,7 @@ export default function Home() {
       {listError && <p style={{ color: "#9c3b2c" }}>{listError}</p>}
 
       {!loadingList && !listError && documents.length === 0 && (
-        <p>No documents yet — upload a PDF to get started.</p>
+        <p>No documents yet — upload a PDF or PowerPoint (.pptx) to get started.</p>
       )}
 
       {documents.length > 0 && (

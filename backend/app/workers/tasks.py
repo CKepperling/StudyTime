@@ -1,7 +1,5 @@
 import os
 
-from pypdf import PdfReader
-from pypdf.errors import PdfReadError
 from sqlalchemy import select
 
 from app.db import SessionLocal
@@ -10,6 +8,7 @@ from app.models.flashcard import Flashcard, FlashcardSource
 from app.models.flashcard_set import flashcard_set_items
 from app.models.practice_test import PracticeTest, TestQuestion
 from app.models.summary import DifficultyLevel, Summary
+from app.services.extraction import ExtractionError, extract_text
 from app.services.flashcard_generation import generate_flashcards
 from app.services.practice_test_generation import generate_practice_test_questions
 from app.services.summary import generate_summary
@@ -19,7 +18,9 @@ from app.workers.celery_app import celery_app
 
 @celery_app.task(name="extract_document_text")
 def extract_document_text(document_id: int) -> None:
-    """Pull the text out of an uploaded PDF and store it on the Document row.
+    """Pull the text out of an uploaded PDF or PowerPoint (.pptx) file and
+    store it on the Document row. Which reader runs is decided by the
+    stored file's extension - see services/extraction.py (ADR-0001).
 
     Runs in the Celery worker process, not the web request - this task
     is what api/documents.py's upload_document() hands off to via
@@ -43,12 +44,12 @@ def extract_document_text(document_id: int) -> None:
         db.commit()
 
         try:
-            reader = PdfReader(str(UPLOAD_DIR / document.storage_path))
-            text = "\n\n".join(page.extract_text() or "" for page in reader.pages)
-        except (PdfReadError, FileNotFoundError, OSError):
-            # Corrupt PDF, an encrypted one pypdf can't open, or the
-            # file's gone missing from disk - record the failure rather
-            # than leaving the document stuck at "processing" forever.
+            text = extract_text(UPLOAD_DIR / document.storage_path)
+        except ExtractionError:
+            # Corrupt file, an encrypted PDF pypdf can't open, a ".pptx"
+            # that isn't really one, or the file's gone missing from
+            # disk - record the failure rather than leaving the
+            # document stuck at "processing" forever.
             document.status = "extraction_failed"
             db.commit()
             return

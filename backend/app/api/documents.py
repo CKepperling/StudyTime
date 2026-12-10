@@ -1,4 +1,5 @@
 import uuid
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy import select
@@ -31,6 +32,14 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 # it's willing to process.
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB
 
+# Extension -> the content type it has to arrive with (US-001 / ADR-0001).
+# Checking both means a file renamed to .pptx, or sent with a misleading
+# content type, doesn't get through on just one of them.
+SUPPORTED_UPLOAD_TYPES = {
+    ".pdf": "application/pdf",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+}
+
 
 @router.post("", response_model=DocumentOut, status_code=status.HTTP_201_CREATED)
 async def upload_document(
@@ -38,10 +47,25 @@ async def upload_document(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if file.content_type != "application/pdf":
+    if file.filename:
+        extension = Path(file.filename).suffix.lower()
+    else:
+        # No original name to read an extension from (only reachable by
+        # calling this handler directly - see test_documents_edge_cases),
+        # so go by the content type alone.
+        extension = next(
+            (ext for ext, ctype in SUPPORTED_UPLOAD_TYPES.items() if ctype == file.content_type),
+            "",
+        )
+
+    if (
+        extension not in SUPPORTED_UPLOAD_TYPES
+        or SUPPORTED_UPLOAD_TYPES[extension] != file.content_type
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Only PDF files are supported right now",
+            detail="Only PDF (.pdf) and PowerPoint (.pptx) files are supported. "
+            "Save older .ppt slides as .pptx first.",
         )
 
     contents = await file.read()
@@ -60,8 +84,9 @@ async def upload_document(
 
     # A random name on disk - not the user's original filename - so two
     # people uploading "notes.pdf" never collide, and nobody can request
-    # another user's file just by guessing its display name.
-    storage_path = f"{uuid.uuid4().hex}.pdf"
+    # another user's file just by guessing its display name. The real
+    # extension is kept so the extraction worker knows which reader to use.
+    storage_path = f"{uuid.uuid4().hex}{extension}"
     (UPLOAD_DIR / storage_path).write_bytes(contents)
 
     document = Document(

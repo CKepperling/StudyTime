@@ -100,7 +100,7 @@ def test_no_auto_generation_when_every_flag_is_off(document, monkeypatch):
 
     summaries, flashcards, practice = _mock_tasks()
     with summaries as m_summaries, flashcards as m_flashcards, practice as m_practice, patch(
-        "app.workers.tasks.PdfReader", _FakeReader
+        "app.services.extraction.PdfReader", _FakeReader
     ):
         extract_document_text(document.id)
 
@@ -137,7 +137,7 @@ def test_each_flag_triggers_only_its_own_generation(
             "generate_practice_test_task": m_practice,
         }
 
-        with patch("app.workers.tasks.PdfReader", _FakeReader):
+        with patch("app.services.extraction.PdfReader", _FakeReader):
             extract_document_text(document.id)
 
     mocks[task_attribute].delay.assert_called_once_with(document.id)
@@ -152,7 +152,7 @@ def test_flags_do_not_chain_generation_when_pdf_has_no_text(document, monkeypatc
 
     summaries, flashcards, practice = _mock_tasks()
     with summaries as m_summaries, flashcards as m_flashcards, practice as m_practice, patch(
-        "app.workers.tasks.PdfReader", _FakeReaderWithoutText
+        "app.services.extraction.PdfReader", _FakeReaderWithoutText
     ):
         extract_document_text(document.id)
 
