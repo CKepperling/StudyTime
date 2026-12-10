@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getFlashcardSet, removeCardFromSet } from "../api/flashcardSets";
+import {
+  downloadFlashcardSetPdf,
+  getFlashcardSet,
+  removeCardFromSet,
+} from "../api/flashcardSets";
 
-// One flashcard set and its cards (US-003). Delete and download for a
-// whole set are US-004 and US-005.
+// One flashcard set and its cards (US-003), with Download PDF (US-005).
+// Deleting a whole set is US-004.
 export default function FlashcardSetDetail() {
   const { setId } = useParams();
   const [flashcardSet, setFlashcardSet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     getFlashcardSet(setId)
@@ -16,6 +21,18 @@ export default function FlashcardSetDetail() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [setId]);
+
+  async function handleDownload() {
+    setError(null);
+    setDownloading(true);
+    try {
+      await downloadFlashcardSetPdf(setId);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   async function handleRemove(card) {
     setError(null);
@@ -41,7 +58,17 @@ export default function FlashcardSetDetail() {
 
       {flashcardSet && (
         <>
-          <h1>{flashcardSet.name}</h1>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+            <h1>{flashcardSet.name}</h1>
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={downloading}
+              style={downloadStyle}
+            >
+              {downloading ? "Preparing PDF…" : "Download PDF"}
+            </button>
+          </div>
           {flashcardSet.flashcards.length === 0 ? (
             <p>
               This set is empty. Open a document&apos;s flashcards and use <b>Add to set</b>.
@@ -91,6 +118,17 @@ const backLinkStyle = {
   fontSize: 14,
   color: "var(--accent)",
   textDecoration: "none",
+};
+
+const downloadStyle = {
+  padding: "8px 14px",
+  fontSize: 14,
+  fontWeight: 600,
+  border: "none",
+  borderRadius: 6,
+  background: "var(--accent)",
+  color: "#fff",
+  cursor: "pointer",
 };
 
 const removeStyle = {
