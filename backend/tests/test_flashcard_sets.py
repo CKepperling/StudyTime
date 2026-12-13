@@ -252,3 +252,50 @@ def test_deleting_a_document_removes_its_cards_from_sets(user):
 
     body = client.get(f"/flashcard-sets/{set_id}", headers=headers).json()
     assert body["flashcards"] == []
+
+def test_delete_set_removes_set_and_keeps_cards(user):
+    user_id, headers = user
+    set_id = _create_set(headers)
+    card = _make_flashcard(_make_document(user_id), "Q1")
+    client.post(f"/flashcard-sets/{set_id}/cards", json={"flashcard_id": card}, headers=headers)
+
+    response = client.delete(f"/flashcard-sets/{set_id}", headers=headers)
+
+    assert response.status_code == 204
+    assert client.get(f"/flashcard-sets/{set_id}", headers=headers).status_code == 404
+    assert all(s["id"] != set_id for s in client.get("/flashcard-sets", headers=headers).json())
+
+    db = SessionLocal()
+    assert db.get(FlashcardSet, set_id) is None
+    assert db.get(Flashcard, card) is not None
+    db.close()
+
+
+def test_delete_nonexistent_set_is_404(user):
+    _, headers = user
+
+    response = client.delete("/flashcard-sets/999999", headers=headers)
+
+    assert response.status_code == 404
+
+
+def test_other_user_cannot_delete_my_set(user, other_user):
+    user_id, headers = user
+    _, other_headers = other_user
+    set_id = _create_set(headers)
+    card = _make_flashcard(_make_document(user_id), "Q1")
+    client.post(f"/flashcard-sets/{set_id}/cards", json={"flashcard_id": card}, headers=headers)
+
+    response = client.delete(f"/flashcard-sets/{set_id}", headers=other_headers)
+
+    assert response.status_code == 404
+    assert client.get(f"/flashcard-sets/{set_id}", headers=headers).status_code == 200
+
+
+def test_delete_set_requires_login(user):
+    _, headers = user
+    set_id = _create_set(headers)
+
+    response = client.delete(f"/flashcard-sets/{set_id}")
+
+    assert response.status_code == 401
