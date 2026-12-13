@@ -1,19 +1,22 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   downloadFlashcardSetPdf,
   getFlashcardSet,
   removeCardFromSet,
+  deleteFlashcardSet,
 } from "../api/flashcardSets";
 
 // One flashcard set and its cards (US-003), with Download PDF (US-005).
 // Deleting a whole set is US-004.
 export default function FlashcardSetDetail() {
   const { setId } = useParams();
+  const navigate = useNavigate();
   const [flashcardSet, setFlashcardSet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [downloading, setDownloading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     getFlashcardSet(setId)
@@ -31,6 +34,21 @@ export default function FlashcardSetDetail() {
       setError(err.message);
     } finally {
       setDownloading(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm(`Delete "${flashcardSet.name}"? The cards inside will stay in your documents.`)) {
+      return;
+    }
+    setError(null);
+    setDeleting(true);
+    try {
+      await deleteFlashcardSet(setId);
+      navigate("/sets");
+    } catch (err) {
+      setError(err.message);
+      setDeleting(false);
     }
   }
 
@@ -67,6 +85,14 @@ export default function FlashcardSetDetail() {
               style={downloadStyle}
             >
               {downloading ? "Preparing PDF…" : "Download PDF"}
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={deleting || downloading}
+              style={deleteSetStyle}
+            >
+              {deleting ? "Deleting…" : "Delete set"}
             </button>
           </div>
           {flashcardSet.flashcards.length === 0 ? (
@@ -143,3 +169,14 @@ const removeStyle = {
 
 const thStyle = { padding: "8px 4px", fontSize: 13, fontWeight: 600 };
 const tdStyle = { padding: "8px 4px", fontSize: 14 };
+
+const deleteSetStyle = {
+  padding: "8px 14px",
+  fontSize: 14,
+  fontWeight: 600,
+  border: "1px solid #9c3b2c",
+  borderRadius: 6,
+  background: "transparent",
+  color: "#9c3b2c",
+  cursor: "pointer",
+};

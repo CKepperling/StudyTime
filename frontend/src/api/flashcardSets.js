@@ -17,6 +17,12 @@ export function createFlashcardSet(name) {
   });
 }
 
+export function deleteFlashcardSet(setId) {
+  return apiFetch(`/flashcard-sets/${setId}`, {
+    method: "DELETE",
+  });
+}
+
 export function addCardToSet(setId, flashcardId) {
   return apiFetch(`/flashcard-sets/${setId}/cards`, {
     method: "POST",

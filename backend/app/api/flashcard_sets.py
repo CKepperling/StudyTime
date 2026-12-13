@@ -47,6 +47,17 @@ def create_set(
     db.refresh(flashcard_set)
     return flashcard_set
 
+@router.delete("/{set_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_set(
+    set_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Delete a set. Cards inside the set are not deleted."""
+    flashcard_set = _get_owned_set(set_id, current_user, db)
+    db.delete(flashcard_set)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 @router.get("", response_model=list[FlashcardSetSummary])
 def list_sets(
